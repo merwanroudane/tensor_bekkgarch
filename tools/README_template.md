@@ -2,13 +2,18 @@
   <img src="https://raw.githubusercontent.com/merwanroudane/tensor_bekkgarch/main/docs/assets/banner.svg" alt="tensor_bekkgarch: Tensor-BEKK conditional covariance models in Python" width="100%">
 </p>
 
+<p align="center">
+  <a href="https://merwanroudane.github.io/tensor_bekkgarch/"><b>📖 Documentation website: https://merwanroudane.github.io/tensor_bekkgarch/</b></a><br>
+  <a href="https://pypi.org/project/tensor-bekkgarch/1.0.0/"><b>📦 PyPI: https://pypi.org/project/tensor-bekkgarch/1.0.0/</b></a>
+</p>
+
 # tensor_bekkgarch
 
 [![PyPI](https://img.shields.io/pypi/v/tensor-bekkgarch.svg)](https://pypi.org/project/tensor-bekkgarch/)
 [![Python](https://img.shields.io/pypi/pyversions/tensor-bekkgarch.svg)](https://pypi.org/project/tensor-bekkgarch/)
 [![tests](https://github.com/merwanroudane/tensor_bekkgarch/actions/workflows/tests.yml/badge.svg)](https://github.com/merwanroudane/tensor_bekkgarch/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://merwanroudane.github.io/tensor_bekkgarch/)
+[![Docs](https://img.shields.io/badge/docs-merwanroudane.github.io%2Ftensor__bekkgarch-4f46e5)](https://merwanroudane.github.io/tensor_bekkgarch/)
 [![arXiv](https://img.shields.io/badge/arXiv-2609.18157-b31b1b.svg)](https://doi.org/10.48550/arXiv.2609.18157)
 
 **tensor_bekkgarch** is a Python implementation of the **Tensor-BEKK (T-BEKK)** and
