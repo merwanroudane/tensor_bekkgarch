@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tensor-bekkgarch"
+version = "1.0.0"
+description = "Tensor-BEKK and Tensor-Factor-BEKK conditional covariance models for tensor-valued time series (Gong & Jiang, 2026): QMLE, sandwich inference, spillover score tests, portmanteau diagnostics, portfolio backtests"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Dr Merwan Roudane", email = "merwanroudane920@gmail.com"}]
+maintainers = [{name = "Dr Merwan Roudane", email = "merwanroudane920@gmail.com"}]
+keywords = ["BEKK", "GARCH", "multivariate GARCH", "tensor time series", "matrix time series", "volatility spillover",
+            "Kronecker", "conditional covariance", "QMLE", "portmanteau test", "factor model", "econometrics"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Financial and Insurance Industry",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Mathematics",
+  "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = ["numpy>=1.22", "scipy>=1.8", "pandas>=1.4", "matplotlib>=3.5"]
+
+[project.optional-dependencies]
+plotly = ["plotly>=5"]
+data = ["yfinance>=0.2"]
+parallel = ["joblib>=1.1"]
+all = ["plotly>=5", "yfinance>=0.2", "joblib>=1.1", "openpyxl>=3"]
+dev = ["pytest>=7", "build", "twine"]
+
+[project.urls]
+Homepage = "https://merwanroudane.github.io/tensor_bekkgarch/"
+Documentation = "https://merwanroudane.github.io/tensor_bekkgarch/"
+Repository = "https://github.com/merwanroudane/tensor_bekkgarch"
+Issues = "https://github.com/merwanroudane/tensor_bekkgarch/issues"
+Paper = "https://arxiv.org/abs/2609.18157"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tensor_bekkgarch = ["datasets/*.csv.gz", "py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

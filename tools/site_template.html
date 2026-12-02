@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tensor_bekkgarch: Tensor-BEKK conditional covariance models in Python</title>
+<meta name="description" content="Python implementation of the Tensor-BEKK and Tensor-Factor-BEKK models (Gong & Jiang, 2026): QMLE, sandwich inference, mode-specific spillover tests, portmanteau diagnostics and portfolio backtests for matrix- and tensor-valued time series.">
+<meta name="author" content="Dr Merwan Roudane">
+<meta property="og:title" content="tensor_bekkgarch">
+<meta property="og:description" content="Tensor-BEKK conditional covariance models for tensor-valued time series in Python.">
+<meta property="og:image" content="https://merwanroudane.github.io/tensor_bekkgarch/assets/fx/fig_coefficients.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+</head>
+<body>
+
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="#"><span>tensor_bekkgarch</span> <small style="font-weight:600;color:var(--ink-soft);font-size:13.5px">· by Dr Merwan Roudane</small></a>
+  <nav class="nav">
+    <a href="#install">Install</a><a href="#theory">Theory</a><a href="#api">API</a>
+    <a href="#example">Example</a><a href="#tensor">TF-BEKK</a><a href="#interpret">Interpret</a>
+    <a href="#references">References</a>
+    <a href="https://github.com/merwanroudane/tensor_bekkgarch">GitHub</a>
+    <a href="https://pypi.org/project/tensor-bekkgarch/">PyPI</a>
+  </nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <div class="pills"><span class="pill">v1.0.0</span><span class="pill">MIT licence</span><span class="pill">Python ≥ 3.9</span><span class="pill">numpy · scipy · pandas · matplotlib</span></div>
+  <h1>tensor_bekkgarch</h1>
+  <p class="byline">Developed by <b>Dr Merwan Roudane</b> · <a href="mailto:merwanroudane920@gmail.com">merwanroudane920@gmail.com</a> · <a href="https://github.com/merwanroudane">github.com/merwanroudane</a></p>
+  <p class="lead">Conditional covariance models for <b>matrix- and tensor-valued time series</b>: the Tensor-BEKK model, with estimation, robust inference, mode-specific volatility-spillover tests, model diagnostics, a factor extension for large tensors, and journal-ready tables and figures.</p>
+  <p class="cite">Implements Gong, H. &amp; Jiang, F. (2026). <i>Tensor-BEKK: Conditional Covariance Modeling and Inference for Tensor-Valued Time Series.</i> arXiv:2609.18157 [econ.EM]</p>
+  <div class="install"><span>pip install tensor-bekkgarch</span><button onclick="navigator.clipboard.writeText('pip install tensor-bekkgarch');this.textContent='Copied';">Copy</button></div>
+  <div class="btns">
+    <a class="btn" href="https://github.com/merwanroudane/tensor_bekkgarch">GitHub repository</a>
+    <a class="btn ghost" href="https://pypi.org/project/tensor-bekkgarch/">PyPI</a>
+    <a class="btn ghost" href="https://doi.org/10.48550/arXiv.2609.18157">Read the paper</a>
+  </div>
+</div></div>
+
+<main class="wrap">
+
+<section id="what">
+  <span class="eyebrow e-indigo">What it does</span>
+  <h2>One package, the whole Tensor-BEKK toolkit</h2>
+  <div class="grid">
+    <div class="card feature"><div class="icon">🧮</div><h4>T-BEKK estimation</h4><p>Gaussian QMLE of the Kronecker-structured BEKK(1,1) with the paper's identification and stationarity constraints, using an analytic score.</p></div>
+    <div class="card teal feature"><div class="icon">📐</div><h4>Robust inference</h4><p>Sandwich standard errors (Theorem 3.6), spillover score tests (Theorem 4.1), intensity CIs (Theorem 4.2), and the portmanteau test (Theorem 5.1).</p></div>
+    <div class="card amber feature"><div class="icon">🧊</div><h4>TF-BEKK for big tensors</h4><p>Modewise PCA, orientation, and a latent T-BEKK. Covariance forecasts are guaranteed positive definite, and minimum-variance portfolio backtests are built in.</p></div>
+    <div class="card sky feature"><div class="icon">📊</div><h4>Journal outputs + real data</h4><p>Tables in text, LaTeX, Markdown, HTML and Excel; Parula-coloured figures; weekly FX data from FRED (2001–2026) shipped inside the package.</p></div>
+  </div>
+</section>
+
+<section id="install">
+  <span class="eyebrow e-indigo">Installation</span>
+  <h2>Install in one line</h2>
+  <pre><code class="language-bash">pip install tensor-bekkgarch                 # core
+pip install "tensor-bekkgarch[all]"          # + plotly, yfinance, joblib, openpyxl
+pip install git+https://github.com/merwanroudane/tensor_bekkgarch.git   # development version</code></pre>
+  <div class="callout">New to Python? Install <a href="https://www.anaconda.com/download">Anaconda</a>, open the <b>Anaconda Prompt</b>, type the first line above, then type <code>jupyter notebook</code>. The README has a <a href="https://github.com/merwanroudane/tensor_bekkgarch#2-start-from-absolutely-nothing">complete from-zero guide</a> and a <a href="https://github.com/merwanroudane/tensor_bekkgarch#4-python-in-ten-minutes-for-econometricians">ten-minute Python primer</a>.</div>
+</section>
+
+<section id="theory">
+  <span class="eyebrow e-indigo">Theory</span>
+  <h2>The Tensor-BEKK model</h2>
+  <div class="card theory">
+    <p>Let \(\mathcal X_t\in\mathbb R^{d_1\times\cdots\times d_m}\) be a centred tensor time series and \(x_t=\operatorname{vec}(\mathcal X_t)\in\mathbb R^{d}\), \(d=\prod_k d_k\), where vec stacks mode-1 fibres (the mode-1 index runs fastest). T-BEKK keeps the BEKK(1,1) recursion for the conditional covariance \(H_t=\operatorname{Var}(x_t\mid\mathcal F_{t-1})\):</p>
+    $$x_t=H_t^{1/2}\eta_t,\qquad H_t=\Omega+A\,x_{t-1}x_{t-1}^{\top}A^{\top}+B\,H_{t-1}B^{\top}\qquad(2.1)$$
+    <p>but imposes a Kronecker structure on the coefficient matrices:</p>
+    $$\Omega=\Omega_m\otimes\cdots\otimes\Omega_1,\quad A=A_m\otimes\cdots\otimes A_1,\quad B=B_m\otimes\cdots\otimes B_1.\qquad(2.2)$$
+    <p>\(A_k\) governs the propagation of <i>shocks</i> along mode \(k\) and \(B_k\) the propagation of <i>past conditional covariance</i>: \(A_{\nu(i),\nu(j)}=\prod_k (A_k)_{i_kj_k}\) (Remark 2.1). The number of parameters falls from \(O(d^2)\) to \(O(\sum_k d_k^2)\); for a \(2\times2\) matrix it is 19 instead of 42.</p>
+    <h3>Identification and stationarity</h3>
+    <p>Assumption 2.4: \(\Omega_k=C_kC_k^\top\) with \(C_k\) lower triangular and a positive diagonal, \((C_k)_{11}=(A_k)_{11}=(B_k)_{11}=1\) for \(k\ge 2\), and \((A_1)_{11},(B_1)_{11}>0\). A unique strictly stationary, ergodic solution exists when (Proposition 2.3)</p>
+    $$\rho(A\otimes A+B\otimes B)<1.\qquad(2.7)$$
+    <h3>Gaussian QMLE and inference</h3>
+    $$\hat\theta_T=\arg\min_{\theta\in\Theta}\frac1T\sum_{t=1}^T\Big\{\log\det\tilde H_t(\theta)+x_t^\top\tilde H_t(\theta)^{-1}x_t\Big\},\quad x_0=0,\ \tilde H_0=I_d\qquad(3.1)$$
+    $$\sqrt T(\hat\theta_T-\theta_0)\xrightarrow{d}N\big(0,J_0^{-1}I_0J_0^{-1}\big)\qquad\text{(Theorem 3.6)}$$
+    <p>with \(\hat J_T=T^{-1}\sum_t\tilde D_t^\top(\tilde H_t^{-1}\otimes\tilde H_t^{-1})\tilde D_t\) (3.3) and \(\hat I_T=T^{-1}\sum_t\nabla\tilde\ell_t\nabla\tilde\ell_t^\top\) (3.4).</p>
+    <h3>Mode-specific spillovers</h3>
+    $$\pi^A_k=\frac{\|\operatorname{off}(A_k)\|_F^2}{\|A_k\|_F^2},\qquad H^A_{0,k}:\operatorname{off}(A_k)=0,\ H^B_{0,k}:\operatorname{off}(B_k)=0,\ H^{dyn}_{0,k}:\text{both}.$$
+    $$LM^j_{k,T}=T\,\hat s_T^\top\hat J^{-1}R^\top\{R\hat V R^\top\}^{-1}R\hat J^{-1}\hat s_T\ \xrightarrow{d}\ \chi^2_{q_j},\quad q_A=q_B=d_k(d_k-1),\ q_{dyn}=2d_k(d_k-1).\qquad(4.3)$$
+    <h3>Portmanteau test on quadratic-form residuals</h3>
+    $$u_t=x_t^\top\tilde H_t^{-1}x_t-d,\qquad \hat\rho(\ell)=\frac{T^{-1}\sum_{t>\ell}u_tu_{t-\ell}}{T^{-1}\sum_t u_t^2},\qquad Q_T(h)=T\hat\rho_h^\top\hat\Psi_h^{-1}\hat\rho_h\xrightarrow{d}\chi^2_h.\qquad(5.4)$$
+    <h3>TF-BEKK for large tensors</h3>
+    $$\mathcal X_t=\mathcal S^\circ_t\times_1R^\circ_1\cdots\times_mR^\circ_m+\mathcal E_t,\qquad \hat M_k=\frac1{Td_{-k}}\sum_t X_{t,(k)}X_{t,(k)}^\top,\quad \hat U^\circ_k=\hat P_kJ_k(J_k^\top\hat P_kJ_k)^{-1/2}$$
+    <p>The latent factors \(\hat{\mathcal S}^\circ_t=\mathcal X_t\times_k\hat U_k^{\circ\top}/\sqrt{d_k}\) follow a T-BEKK fitted by QMLE (6.12), and \(\Sigma_{x,t}=R^\circ H^\circ_{f,t}R^{\circ\top}+\Sigma_e\).</p>
+  </div>
+  <h3>Step → equation map</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Code</th><th>Paper</th><th>What it computes</th></tr></thead><tbody>
+    <tr><td><code>vec</code>, <code>kron_modes</code>, <code>mode_product</code></td><td>Notation, (2.2), (2.3)</td><td>column-major vec, Kronecker products, mode products</td></tr>
+    <tr><td><code>TBEKKParams</code></td><td>Assumption 2.4</td><td>free parameters, normalisation, derivative matrices</td></tr>
+    <tr><td><code>_core.loglik_grad</code></td><td>Section 3.1</td><td>\(\tilde L_T(\theta)\) and its analytic score</td></tr>
+    <tr><td><code>_estimation.qmle</code></td><td>(3.1), (2.7)</td><td>constrained QMLE</td></tr>
+    <tr><td><code>_core.filter_full</code>, <code>sandwich</code></td><td>(3.3), (3.4), Cor. 3.7</td><td>\(\hat J_T\), \(\hat I_T\), \(\hat V_T\)</td></tr>
+    <tr><td><code>spillover_test</code>, <code>lm_statistic</code></td><td>(4.2), (4.3), Thm 4.1</td><td>restricted QMLE and LM statistic</td></tr>
+    <tr><td><code>spillover_intensity</code></td><td>(4.1), (4.4), Thm 4.2</td><td>\(\hat\pi\), delta-method SE and CI</td></tr>
+    <tr><td><code>portmanteau</code></td><td>(5.1)–(5.4), Thm 5.1</td><td>\(\hat\rho_h\), \(\hat\Psi_h\), \(Q_T(h)\)</td></tr>
+    <tr><td><code>mode_covariances</code>, <code>partial_trace</code></td><td>(2.5), Prop. 2.2</td><td>\(\Sigma_{k,t}\)</td></tr>
+    <tr><td><code>modewise_pca</code>, <code>TensorFactorBEKK</code></td><td>(6.6)–(6.8), (6.12)</td><td>loadings, factors, latent QMLE, \(\Sigma_{x,t}\)</td></tr>
+    <tr><td><code>mc_qmle</code>, <code>mc_spillover</code>, <code>mc_portmanteau</code></td><td>Section 7</td><td>Table 1, Figures 1–2 designs</td></tr>
+    <tr><td><code>rolling_gmv_backtest</code></td><td>Section 8.2</td><td>Table 5 / Figure 4 design</td></tr>
+    </tbody></table></div>
+  <p>Full derivations: <a href="https://github.com/merwanroudane/tensor_bekkgarch/blob/main/docs/methods.md">docs/methods.md</a>.</p>
+</section>
+
+<section id="api">
+  <span class="eyebrow e-indigo">API</span>
+  <h2>Syntax at a glance</h2>
+  <div class="two">
+  <div class="card"><h3 style="margin-top:0">Estimate</h3>
+<pre><code class="language-python">import tensor_bekkgarch as tb
+model = tb.TensorBEKK(data, dims=(2, 2),
+                      mode_names=["Group", "Position"],
+                      mode_labels=[["Funding", "Commodity"], ["1", "2"]],
+                      demean=False, H0="identity")
+res = model.fit(stationary=True, method="auto", n_starts=1)
+# one-call version
+res = tb.tbekk(data, dims=(2, 2))</code></pre></div>
+  <div class="card teal"><h3 style="margin-top:0">Results</h3>
+<pre><code class="language-python">res.summary()             # journal table (.to_latex(), .save("t.tex"))
+res.matrices_table()      # Table 2 layout
+res.portmanteau([6, 8, 10, 12])        # Theorem 5.1
+res.spillover_tests()     # eq. (4.3) for every mode
+res.spillover_intensity() # eq. (4.1) + CI
+res.theta, res.bse, res.pvalues, res.conf_int()
+res.H, res.forecast(4), res.mode_covariances()
+res.plot_volatility(); res.plot_coefficients()</code></pre></div>
+  <div class="card amber"><h3 style="margin-top:0">Large tensors: TF-BEKK</h3>
+<pre><code class="language-python">tf = tb.TensorFactorBEKK(X, dims=(4, 2, 3), ranks=(2, 1, 2),
+                         idio="nls", demean=True).fit()
+tf.explained_variance(); tf.loadings_table()
+Sigma = tf.covariance_path()      # (T+1, d, d)
+tf.factor_results.summary()       # latent T-BEKK</code></pre></div>
+  <div class="card sky"><h3 style="margin-top:0">Data, benchmarks, portfolios</h3>
+<pre><code class="language-python">r = tb.datasets.fx_matrix_returns()        # shipped FX data
+p, resid, _ = tb.select_var_order(r)       # Section 8.1 filter
+full = tb.TensorBEKK(resid, dims=(4,)).fit()   # unrestricted BEKK
+models = tb.builtin_forecasters(dims, ranks)
+port = tb.rolling_gmv_backtest(X, models, 800, 50, 250)
+tb.performance_table(port)</code></pre></div>
+  </div>
+  <p>Every argument, its default and its equation number are listed in the <a href="https://github.com/merwanroudane/tensor_bekkgarch#11-full-syntax-reference">README syntax reference</a>.</p>
+</section>
+
+<section id="example">
+  <span class="eyebrow e-teal">Application 1</span>
+  <h2>A real example: the currency matrix</h2>
+  <p>We use weekly returns on a 2 × 2 matrix: rows are the currency group (funding: JPY, CHF; commodity: AUD, CAD) and columns the position within the group. The data are FRED spot rates (public domain), shipped with the package: 1,340 weekly returns from 2001-01-05 to 2026-09-04, the same span as the paper.</p>
+<pre><code class="language-python">{{ESC:examples/01_currency_matrix.py:35:END}}</code></pre>
+
+  <h3>Filtered returns</h3>
+  <figure><a href="assets/fx/fig_returns.png"><img src="assets/fx/fig_returns.png" alt="Filtered weekly returns"></a><figcaption>VAR residuals laid out like the matrix (cf. Figure 3 of the paper).</figcaption></figure>
+  <div class="tw">{{HTML:docs/assets/fx/table_arch_diagnostics.html}}</div>
+
+  <h3>Parameter estimates</h3>
+  <pre class="out"><code class="language-plaintext">{{ESC:docs/assets/fx/table_summary.txt}}</code></pre>
+  <div class="tw">{{HTML:docs/assets/fx/table_matrices.html}}</div>
+
+  <h3>Diagnostics and spillover tests</h3>
+  <div class="two">
+    <div class="tw">{{HTML:docs/assets/fx/table_portmanteau.html}}</div>
+    <div class="tw">{{HTML:docs/assets/fx/table_spillover.html}}</div>
+  </div>
+
+  <h3>Figures</h3>
+  <figure><a href="assets/fx/fig_coefficients.png"><img src="assets/fx/fig_coefficients.png" alt="Coefficient heatmaps"></a><figcaption>Mode-specific factors \(\hat\Omega_k,\hat A_k,\hat B_k\) (Parula colour scale, significance stars).</figcaption></figure>
+  <figure><a href="assets/fx/fig_volatility.png"><img src="assets/fx/fig_volatility.png" alt="Conditional volatility"></a><figcaption>Conditional standard deviations \(\sqrt{h_{ii,t}}\) with absolute returns.</figcaption></figure>
+  <div class="two">
+    <figure><a href="assets/fx/fig_correlations.png"><img src="assets/fx/fig_correlations.png" alt="Correlations"></a><figcaption>All conditional correlations.</figcaption></figure>
+    <figure><a href="assets/fx/fig_mode_covariances.png"><img src="assets/fx/fig_mode_covariances.png" alt="Mode covariances"></a><figcaption>Mode-specific conditional variances \(\operatorname{diag}\Sigma_{k,t}\) (Proposition 2.2).</figcaption></figure>
+    <figure><a href="assets/fx/fig_residual_acf.png"><img src="assets/fx/fig_residual_acf.png" alt="Residual ACF"></a><figcaption>ACF of \(u_t\) with parameter-corrected Theorem 5.1 bands.</figcaption></figure>
+    <figure><a href="assets/fx/fig_spillover.png"><img src="assets/fx/fig_spillover.png" alt="Spillover intensities"></a><figcaption>Spillover intensities with delta-method CIs.</figcaption></figure>
+  </div>
+  <figure><a href="assets/fx/fig_diagnostics.png"><img src="assets/fx/fig_diagnostics.png" alt="Diagnostics"></a><figcaption>Residual diagnostics: quadratic residuals, corrected ACF, \(\chi^2_d\) QQ plot, standardised residuals.</figcaption></figure>
+  <figure><a href="assets/fx/fig_corr_heatmap.png"><img src="assets/fx/fig_corr_heatmap.png" alt="Correlation heatmap" style="max-width:520px;margin:auto"></a><figcaption>Conditional correlation matrix in the week of 24 October 2008.</figcaption></figure>
+
+  <h3>Exact replication of the paper (Yahoo futures data)</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Entry</th><th>tensor_bekkgarch</th><th>Gong &amp; Jiang (2026), Table 2</th></tr></thead><tbody>
+    <tr><td>C1(1,1)</td><td>0.250 (0.033)</td><td>0.246 (0.034)</td></tr>
+    <tr><td>A1(1,1)</td><td>0.291 (0.040)</td><td>0.294 (0.041)</td></tr>
+    <tr><td>A1(2,1)</td><td>0.063 (0.018)</td><td>0.062 (0.018)</td></tr>
+    <tr><td>B1(1,1)</td><td>0.949 (0.012)</td><td>0.947 (0.012)</td></tr>
+    <tr><td>B1(2,2)</td><td>0.975 (0.008)</td><td>0.973 (0.008)</td></tr>
+    <tr><td>A2(2,2)</td><td>0.801 (0.171)</td><td>0.787 (0.171)</td></tr>
+    <tr><td>Q<sub>T</sub>(6), Q<sub>T</sub>(12)</td><td>12.229, 17.601</td><td>11.819, 17.110</td></tr>
+    <tr><td>π<sup>A</sup><sub>1</sub>, π<sup>B</sup><sub>1</sub></td><td>0.0310, 0.00012</td><td>0.02932, 0.00012</td></tr>
+  </tbody></table></div>
+  <p>Script: <a href="https://github.com/merwanroudane/tensor_bekkgarch/blob/main/examples/02_paper_replication_futures.py">examples/02_paper_replication_futures.py</a>. The remaining differences come from Yahoo data revisions and optimiser tolerance.</p>
+</section>
+
+<section id="tensor">
+  <span class="eyebrow e-teal">Application 2</span>
+  <h2>An order-3 tensor: TF-BEKK and minimum-variance portfolios</h2>
+  <p>Daily Fama–French 2 × 3 Size × Book-to-Market portfolios in four developed regions form a 4 × 2 × 3 tensor (d = 24, 1,050 days). TF-BEKK with ranks (2, 1, 2) compresses it to four latent factors. The backtest then follows the paper's design: an 800-day window, re-estimation every 50 days, and 250 out-of-sample days of long-only minimum-variance portfolios.</p>
+<pre><code class="language-python">{{ESC:examples/03_tensor_portfolio.py:33:END}}</code></pre>
+  <div class="two">
+    <div class="tw">{{HTML:docs/assets/tensor/table_loadings.html}}</div>
+    <div class="tw">{{HTML:docs/assets/tensor/table_performance.html}}</div>
+  </div>
+  <figure><a href="assets/tensor/fig_cumulative.png"><img src="assets/tensor/fig_cumulative.png" alt="Cumulative returns"></a><figcaption>Cumulative out-of-sample returns of the minimum-variance portfolios (cf. Figure 4).</figcaption></figure>
+  <div class="two">
+    <figure><a href="assets/tensor/fig_scree.png"><img src="assets/tensor/fig_scree.png" alt="Scree"></a><figcaption>Eigenvalues of \(\hat M_k\) by mode, with the chosen ranks.</figcaption></figure>
+    <figure><a href="assets/tensor/fig_factor_volatility.png"><img src="assets/tensor/fig_factor_volatility.png" alt="Factor volatility"></a><figcaption>Conditional volatilities of the latent factors.</figcaption></figure>
+  </div>
+  <div class="callout warn"><b>An honest reading.</b> On this public tensor and this 250-day window, RiskMetrics gives the lowest out-of-sample volatility. The paper's Chinese A-share tensor, on which TF-BEKK ranks first, is proprietary. This example shows the workflow; it does not replicate Table 5. The factor-level portmanteau test also rejects, because daily returns across time zones are non-synchronous.</div>
+</section>
+
+<section id="interpret">
+  <span class="eyebrow e-amber">Interpreting the output</span>
+  <h2>How to read the tables and figures</h2>
+  <div class="two">
+    <div class="card amber"><h3 style="margin-top:0">Parameters</h3>
+      <p><b>A<sub>k</sub>(i,j)</b>: the ARCH factor of mode k. Diagonal entries are own-shock effects; an off-diagonal (i,j) entry is a <b>short-run spillover</b> from level j to level i of mode k. <b>B<sub>k</sub>(i,j)</b>: the GARCH factor, with <b>persistent spillovers</b> off the diagonal. A cell-to-cell effect is the <i>product</i> of the mode factors (Remark 2.1). The (1,1) entries of modes k ≥ 2 equal 1 by normalisation. Standard errors are sandwich (robust).</p></div>
+    <div class="card amber"><h3 style="margin-top:0">ρ(A⊗A + B⊗B)</h3>
+      <p>Volatility persistence. It must be below 1 (eq. 2.7). Values of 0.97–0.995 are typical for weekly and daily financial data and mean that volatility shocks decay slowly.</p></div>
+    <div class="card teal"><h3 style="margin-top:0">Portmanteau Q<sub>T</sub>(h)</h3>
+      <p>Tests serial correlation in \(u_t=x_t^\top\hat H_t^{-1}x_t-d\), corrected for parameter estimation. A p-value above 0.05 means no evidence of misspecification. A rejection means some covariance dynamics are missing.</p></div>
+    <div class="card teal"><h3 style="margin-top:0">Spillover LM tests and intensities</h3>
+      <p>Rejecting \(H^A_{0,k}\), \(H^B_{0,k}\) or \(H^{dyn}_{0,k}\) means ARCH, GARCH or some dynamic transmission across the levels of mode k. The intensity \(\hat\pi\) is the off-diagonal share of the factor's squared Frobenius norm. Its CI is valid only away from zero.</p></div>
+  </div>
+</section>
+
+<section id="beyond">
+  <span class="eyebrow e-sky">Beyond the paper</span>
+  <h2>What the package adds</h2>
+  <div class="grid">
+    <div class="card sky feature"><h4>PSD fallback for \(\Psi_h\)</h4><p>Outer-product-of-influence-functions estimator, used (and flagged) only when the plug-in (5.2) is not positive definite.</p></div>
+    <div class="card sky feature"><h4>Corrected ACF bands</h4><p>\(\pm z\sqrt{\hat\Psi_{\ell\ell}/T}\) for the quadratic residuals.</p></div>
+    <div class="card sky feature"><h4>Rank selection</h4><p>Eigenvalue-ratio criterion (Lam &amp; Yao, 2012; Ahn &amp; Horenstein, 2013) for TF-BEKK.</p></div>
+    <div class="card sky feature"><h4>Benchmarks</h4><p>Unrestricted BEKK, scalar BEKK, RiskMetrics, sample covariance; quasi-LR/AIC/BIC comparison.</p></div>
+    <div class="card sky feature"><h4>Forecasts</h4><p>Multi-step \(E_T(H_{T+j})\) for both T-BEKK and TF-BEKK.</p></div>
+    <div class="card sky feature"><h4>Positive-definite \(\Sigma_{x,t}\)</h4><p>Analytical nonlinear shrinkage (Ledoit &amp; Wolf, 2020) in the complement of the loading space.</p></div>
+  </div>
+</section>
+
+<section id="references">
+  <span class="eyebrow e-sky">References</span>
+  <h2>References</h2>
+  <ol class="refs">
+    <li>Gong, H. &amp; Jiang, F. (2026). Tensor-BEKK: Conditional covariance modeling and inference for tensor-valued time series. arXiv:2609.18157. <a href="https://doi.org/10.48550/arXiv.2609.18157">doi:10.48550/arXiv.2609.18157</a></li>
+    <li>Engle, R. F. &amp; Kroner, K. F. (1995). Multivariate simultaneous generalized ARCH. <i>Econometric Theory</i>, 11(1), 122–150. <a href="https://doi.org/10.1017/S0266466600009063">doi:10.1017/S0266466600009063</a></li>
+    <li>Boussama, F., Fuchs, F. &amp; Stelzer, R. (2011). Stationarity and geometric ergodicity of BEKK multivariate GARCH models. <i>Stochastic Processes and their Applications</i>, 121(10), 2331–2360. <a href="https://doi.org/10.1016/j.spa.2011.06.001">doi:10.1016/j.spa.2011.06.001</a></li>
+    <li>Bollerslev, T. &amp; Wooldridge, J. M. (1992). Quasi-maximum likelihood estimation and inference in dynamic models with time-varying covariances. <i>Econometric Reviews</i>, 11(2), 143–172. <a href="https://doi.org/10.1080/07474939208800229">doi:10.1080/07474939208800229</a></li>
+    <li>Comte, F. &amp; Lieberman, O. (2003). Asymptotic theory for multivariate GARCH processes. <i>Journal of Multivariate Analysis</i>, 84(1), 61–84. <a href="https://doi.org/10.1016/S0047-259X(02)00009-X">doi:10.1016/S0047-259X(02)00009-X</a></li>
+    <li>Pedersen, R. S. &amp; Rahbek, A. (2014). Multivariate variance targeting in the BEKK–GARCH model. <i>The Econometrics Journal</i>, 17(1), 24–55. <a href="https://doi.org/10.1111/ectj.12019">doi:10.1111/ectj.12019</a></li>
+    <li>Kolda, T. G. &amp; Bader, B. W. (2009). Tensor decompositions and applications. <i>SIAM Review</i>, 51(3), 455–500. <a href="https://doi.org/10.1137/07070111X">doi:10.1137/07070111X</a></li>
+    <li>McLeod, A. I. &amp; Li, W. K. (1983). Diagnostic checking ARMA time series models using squared-residual autocorrelations. <i>Journal of Time Series Analysis</i>, 4(4), 269–273. <a href="https://doi.org/10.1111/j.1467-9892.1983.tb00373.x">doi:10.1111/j.1467-9892.1983.tb00373.x</a></li>
+    <li>Li, W. K. &amp; Mak, T. K. (1994). On the squared residual autocorrelations in non-linear time series with conditional heteroskedasticity. <i>Journal of Time Series Analysis</i>, 15(6), 627–636. <a href="https://doi.org/10.1111/j.1467-9892.1994.tb00217.x">doi:10.1111/j.1467-9892.1994.tb00217.x</a></li>
+    <li>Ling, S. &amp; Li, W. K. (1997). Diagnostic checking of nonlinear multivariate time series with multivariate ARCH errors. <i>Journal of Time Series Analysis</i>, 18(5), 447–464. <a href="https://doi.org/10.1111/1467-9892.00062">doi:10.1111/1467-9892.00062</a></li>
+    <li>Yu, C., Li, D., Jiang, F. &amp; Zhu, K. (2025). Matrix GARCH model: Inference and application. <i>Journal of the American Statistical Association</i>, 120(551), 1747–1762. <a href="https://doi.org/10.1080/01621459.2024.2415719">doi:10.1080/01621459.2024.2415719</a></li>
+    <li>Chen, R., Yang, D. &amp; Zhang, C.-H. (2022). Factor models for high-dimensional tensor time series. <i>JASA</i>, 117(537), 94–116. <a href="https://doi.org/10.1080/01621459.2021.1912757">doi:10.1080/01621459.2021.1912757</a></li>
+    <li>Lam, C. &amp; Yao, Q. (2012). Factor modeling for high-dimensional time series. <i>Annals of Statistics</i>, 40(2), 694–726. <a href="https://doi.org/10.1214/12-AOS970">doi:10.1214/12-AOS970</a></li>
+    <li>Ahn, S. C. &amp; Horenstein, A. R. (2013). Eigenvalue ratio test for the number of factors. <i>Econometrica</i>, 81(3), 1203–1227. <a href="https://doi.org/10.3982/ECTA8968">doi:10.3982/ECTA8968</a></li>
+    <li>Ledoit, O. &amp; Wolf, M. (2020). Analytical nonlinear shrinkage of large-dimensional covariance matrices. <i>Annals of Statistics</i>, 48(5), 3043–3065. <a href="https://doi.org/10.1214/19-AOS1921">doi:10.1214/19-AOS1921</a></li>
+    <li>Ledoit, O. &amp; Wolf, M. (2004). A well-conditioned estimator for large-dimensional covariance matrices. <i>Journal of Multivariate Analysis</i>, 88(2), 365–411. <a href="https://doi.org/10.1016/S0047-259X(03)00096-4">doi:10.1016/S0047-259X(03)00096-4</a></li>
+    <li>Engle, R. F. (2002). Dynamic conditional correlation. <i>Journal of Business &amp; Economic Statistics</i>, 20(3), 339–350. <a href="https://doi.org/10.1198/073500102288618487">doi:10.1198/073500102288618487</a></li>
+  </ol>
+</section>
+
+<section id="author">
+  <span class="eyebrow e-indigo">Author</span>
+  <h2>Author &amp; citation</h2>
+  <div class="card">
+    <div class="author">
+      <div class="avatar">MR</div>
+      <div><b style="font-size:19px">Dr Merwan Roudane</b><br>
+      📧 <a href="mailto:merwanroudane920@gmail.com">merwanroudane920@gmail.com</a> · 🔗 <a href="https://github.com/merwanroudane">github.com/merwanroudane</a><br>
+      Repository: <a href="https://github.com/merwanroudane/tensor_bekkgarch">github.com/merwanroudane/tensor_bekkgarch</a> · PyPI: <a href="https://pypi.org/project/tensor-bekkgarch/">tensor-bekkgarch</a> · Paper: <a href="https://doi.org/10.48550/arXiv.2609.18157">arXiv:2609.18157</a><br>
+      Other packages: <a href="https://CRAN.R-project.org/package=QuantileOnQuantile">QuantileOnQuantile (CRAN)</a> · <a href="https://github.com/merwanroudane?tab=repositories">all repositories</a></div>
+    </div>
+  </div>
+<pre><code class="language-bibtex">@software{roudane_tensor_bekkgarch,
+  author  = {Roudane, Merwan},
+  title   = {{tensor\_bekkgarch}: Tensor-BEKK conditional covariance models for tensor-valued time series in Python},
+  year    = {2026}, version = {1.0.0},
+  url     = {https://github.com/merwanroudane/tensor_bekkgarch}
+}
+@misc{gong_jiang_2026_tbekk,
+  author = {Gong, Huan and Jiang, Feiyu},
+  title  = {Tensor-{BEKK}: Conditional Covariance Modeling and Inference for Tensor-Valued Time Series},
+  year   = {2026}, eprint = {2609.18157}, archivePrefix = {arXiv}, primaryClass = {econ.EM},
+  doi    = {10.48550/arXiv.2609.18157}
+}</code></pre>
+</section>
+
+</main>
+
+<footer>Package developed by <b>Dr Merwan Roudane</b> (<a href="mailto:merwanroudane920@gmail.com">merwanroudane920@gmail.com</a>) · © 2026 · MIT Licence · tensor_bekkgarch v1.0.0 · updated 2 December 2026</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+hljs.highlightAll();
+document.querySelectorAll('pre').forEach(function(p){
+  var b=document.createElement('button');b.className='copy';b.textContent='Copy';
+  b.onclick=function(){navigator.clipboard.writeText(p.innerText.replace(/Copy$/,''));b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)};
+  p.appendChild(b);
+});
+</script>
+</body>
+</html>

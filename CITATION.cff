@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it and the original paper."
+title: "tensor_bekkgarch: Tensor-BEKK conditional covariance models for tensor-valued time series in Python"
+version: 1.0.0
+date-released: 2026-12-02
+license: MIT
+repository-code: "https://github.com/merwanroudane/tensor_bekkgarch"
+url: "https://merwanroudane.github.io/tensor_bekkgarch/"
+authors:
+  - family-names: Roudane
+    given-names: Merwan
+    email: merwanroudane920@gmail.com
+keywords: [BEKK, multivariate GARCH, tensor time series, volatility spillover, Kronecker, QMLE]
+references:
+  - type: article
+    title: "Tensor-BEKK: Conditional Covariance Modeling and Inference for Tensor-Valued Time Series"
+    authors:
+      - family-names: Gong
+        given-names: Huan
+      - family-names: Jiang
+        given-names: Feiyu
+    year: 2026
+    doi: 10.48550/arXiv.2609.18157
+    url: "https://arxiv.org/abs/2609.18157"

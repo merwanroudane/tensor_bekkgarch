@@ -1,0 +1,13 @@
+\begin{table}[htbp]
+\centering
+\caption{Portmanteau diagnostic tests (Gong \& Jiang, Section 5)}
+\begin{tabular}{lrrrr}
+\toprule
+Lag h & h = 6 & h = 8 & h = 10 & h = 12 \\
+\midrule
+Q\_T(h) & 29.820 & 29.884 & 32.000 & 33.122 \\
+p-value & 0.000 & 0.000 & 0.000 & 0.001 \\
+\bottomrule
+\multicolumn{5}{p{0.9\linewidth}}{\footnotesize Q\_T(h) = T rho\_h' Psi\_h^-1 rho\_h on u\_t = x\_t' H\_t^-1 x\_t - d; chi2(h) under H0 (Thm 5.1). Psi\_h for h in [6, 8, 10, 12] estimated by the outer product of influence functions (the eq. 5.2 plug-in was not positive definite).} \\
+\end{tabular}
+\end{table}
