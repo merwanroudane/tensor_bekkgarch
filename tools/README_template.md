@@ -21,10 +21,15 @@ every date**. Examples: returns indexed by *region × sector*, *currency group �
 *country × size × value*. It also tests the volatility spillovers **along each dimension
 (mode)** of the array.
 
-📖 **Documentation website:** https://merwanroudane.github.io/tensor_bekkgarch/
-📦 **PyPI:** https://pypi.org/project/tensor-bekkgarch/
-💻 **Source code:** https://github.com/merwanroudane/tensor_bekkgarch
-🧑‍💻 **Author:** Dr Merwan Roudane · merwanroudane920@gmail.com · https://github.com/merwanroudane
+## 🔗 Links
+
+| | |
+|---|---|
+| 📦 **PyPI (install)** | **https://pypi.org/project/tensor-bekkgarch/1.0.0/** · `pip install tensor-bekkgarch` |
+| 📖 **Documentation website (GitHub Pages)** | **https://merwanroudane.github.io/tensor_bekkgarch/** |
+| 💻 **Source code (GitHub)** | https://github.com/merwanroudane/tensor_bekkgarch |
+| 📄 **Paper** | Gong & Jiang (2026), arXiv:2609.18157, https://doi.org/10.48550/arXiv.2609.18157 |
+| 🧑‍💻 **Author** | **Dr Merwan Roudane** · merwanroudane920@gmail.com · https://github.com/merwanroudane |
 
 ---
 
@@ -130,6 +135,7 @@ In the same window type:
 pip install tensor-bekkgarch
 ```
 
+The package page on PyPI is https://pypi.org/project/tensor-bekkgarch/1.0.0/.
 `pip` downloads the package and everything it needs (numpy, scipy, pandas, matplotlib).
 
 ### Step 4: check it works
